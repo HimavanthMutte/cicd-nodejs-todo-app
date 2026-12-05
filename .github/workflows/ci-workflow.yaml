@@ -6,6 +6,9 @@ on:
 jobs:
   frontend-checks:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - name: Repo Checkout
         uses: actions/checkout@v7
@@ -14,3 +17,17 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24.23.0"
+
+      - name: Checking Repo
+        run: ls
+
+      - name: Cache Dependencies
+        id: cache-nodejs-deps
+        uses: actions/cache@v6
+        with:
+          path: frontend/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('frontend/package-lock.json') }}
+
+      - name: Installing Dependencies
+        if: steps.cache-nodejs-deps.outputs.cache-hit != 'true'
+        run: npm ci
