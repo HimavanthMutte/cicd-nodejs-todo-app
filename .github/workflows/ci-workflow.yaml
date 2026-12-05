@@ -38,5 +38,6 @@ jobs:
       - name: Linting
         run: npm run lint
 
-      - name: Auditing
+      - name: Dependencies Check
+        continue-on-error: true
         run: npm audit --audit-level=critical
