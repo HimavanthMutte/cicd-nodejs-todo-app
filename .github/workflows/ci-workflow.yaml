@@ -1,14 +1,17 @@
 name: ci workflow
+
 on:
   workflow_dispatch:
   push:
     branches: ["main", "feature/**"]
+
 jobs:
   frontend-checks:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: client
+
     steps:
       - name: Repo Checkout
         uses: actions/checkout@v7
@@ -18,16 +21,12 @@ jobs:
         with:
           node-version: "24.23.0"
 
-      - name: Check actual directory structure
-        working-directory: ${{ github.workspace }}
-        run: ls -la
-
       - name: Cache Dependencies
         id: cache-nodejs-deps
         uses: actions/cache@v6
         with:
-          path: frontend/node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('frontend/package-lock.json') }}
+          path: client/node_modules
+          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('client/package-lock.json') }}
 
       - name: Installing Dependencies
         if: steps.cache-nodejs-deps.outputs.cache-hit != 'true'
