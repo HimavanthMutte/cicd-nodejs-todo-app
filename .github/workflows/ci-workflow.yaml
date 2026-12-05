@@ -236,4 +236,4 @@ jobs:
           context: ./client
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/todo-app-frontend:${{ github.sha }}
+            ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
