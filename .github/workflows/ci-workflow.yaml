@@ -101,3 +101,6 @@ jobs:
       - name: Installing Dependencies
         if: steps.cache-nodejs-deps-frontend.outputs.cache-hit != 'true'
         run: npm ci
+
+      - name: Unit Testing
+        run: npm run test:unit
