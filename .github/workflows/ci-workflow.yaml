@@ -22,20 +22,55 @@ jobs:
           node-version: "24.23.0"
 
       - name: Cache Dependencies
-        id: cache-nodejs-deps
+        id: cache-nodejs-deps-frontend
         uses: actions/cache@v6
         with:
           path: client/node_modules
           key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('client/package-lock.json') }}
 
       - name: Installing Dependencies
-        if: steps.cache-nodejs-deps.outputs.cache-hit != 'true'
+        if: steps.cache-nodejs-deps-frontend.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Format Check
+        run: npm run format:check
+
+      - name: Linting Check
+        run: npm run lint
+
+      - name: Dependencies Check
+        continue-on-error: true
+        run: npm audit --audit-level=critical
+
+  backend-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Repo Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.23.0"
+
+      - name: Cache Dependencies
+        id: cache-nodejs-deps-backend
+        uses: actions/cache@v6
+        with:
+          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package.lock.json') }}
+          path: server/node_modules
+
+      - name: Installing Dependencies
+        if: steps.cache-nodejs-deps-backend.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Checking Formatting
         run: npm run format:check
 
-      - name: Linting
+      - name: Linting Check
         run: npm run lint
 
       - name: Dependencies Check
