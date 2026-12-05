@@ -200,6 +200,7 @@ jobs:
         run: npm run test:integration
 
   frontend-image-building-pushing:
+    needs: [frontend-unit-testing, frontend-integration-testing]
     runs-on: ubuntu-latest
     permissions:
       contents: read
