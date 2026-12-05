@@ -17,8 +17,16 @@ const initialTodo = { _id: 'todo-1', title: 'Write tests', completed: false };
 
 beforeEach(() => {
   todoApi.getAll.mockResolvedValue([initialTodo]);
-  todoApi.create.mockImplementation(async (title) => ({ _id: 'todo-2', title, completed: false }));
-  todoApi.update.mockImplementation(async (id, changes) => ({ ...initialTodo, _id: id, ...changes }));
+  todoApi.create.mockImplementation(async (title) => ({
+    _id: 'todo-2',
+    title,
+    completed: false,
+  }));
+  todoApi.update.mockImplementation(async (id, changes) => ({
+    ...initialTodo,
+    _id: id,
+    ...changes,
+  }));
   todoApi.remove.mockResolvedValue(null);
 });
 
@@ -47,7 +55,11 @@ describe('Todo UI', () => {
     await user.clear(input);
     await user.type(input, 'Write better tests');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(todoApi.update).toHaveBeenCalledWith('todo-1', { title: 'Write better tests' }));
+    await waitFor(() =>
+      expect(todoApi.update).toHaveBeenCalledWith('todo-1', {
+        title: 'Write better tests',
+      }),
+    );
     expect(await screen.findByText('Write better tests')).toBeInTheDocument();
   });
 

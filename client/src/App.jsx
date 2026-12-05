@@ -29,7 +29,11 @@ export default function App() {
   }, []);
 
   const visibleTodos = useMemo(
-    () => todos.filter((todo) => filter === 'all' || (filter === 'active' ? !todo.completed : todo.completed)),
+    () =>
+      todos.filter(
+        (todo) =>
+          filter === 'all' || (filter === 'active' ? !todo.completed : todo.completed),
+      ),
     [todos, filter],
   );
   const remaining = todos.filter((todo) => !todo.completed).length;
@@ -79,14 +83,20 @@ export default function App() {
     <main className="page-shell">
       <section aria-labelledby="page-title" className="todo-card">
         <header className="app-header">
-          <div className="brand-mark" aria-hidden="true">✓</div>
+          <div className="brand-mark" aria-hidden="true">
+            ✓
+          </div>
           <p className="eyebrow">A LITTLE MORE CLARITY</p>
-          <h1 id="page-title">Your day, <span>in focus.</span></h1>
+          <h1 id="page-title">
+            Your day, <span>in focus.</span>
+          </h1>
           <p className="subtitle">Keep track of what matters. One task at a time.</p>
         </header>
 
         <form className="create-form" onSubmit={createTodo}>
-          <label className="sr-only" htmlFor="new-todo">Add a task</label>
+          <label className="sr-only" htmlFor="new-todo">
+            Add a task
+          </label>
           <input
             id="new-todo"
             maxLength={200}
@@ -99,12 +109,18 @@ export default function App() {
           </button>
         </form>
 
-        {error && <p className="error-message" role="alert">{error}</p>}
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="list-toolbar">
           <div>
             <h2>Your tasks</h2>
-            <p>{remaining} {remaining === 1 ? 'task' : 'tasks'} left to focus on</p>
+            <p>
+              {remaining} {remaining === 1 ? 'task' : 'tasks'} left to focus on
+            </p>
           </div>
           <div aria-label="Filter todos" className="filters" role="group">
             {['all', 'active', 'completed'].map((option) => (
@@ -126,14 +142,24 @@ export default function App() {
         ) : visibleTodos.length ? (
           <ul className="todo-list">
             {visibleTodos.map((todo) => (
-              <TodoItem key={todo._id} onDelete={deleteTodo} onToggle={toggleTodo} onUpdate={updateTodo} todo={todo} />
+              <TodoItem
+                key={todo._id}
+                onDelete={deleteTodo}
+                onToggle={toggleTodo}
+                onUpdate={updateTodo}
+                todo={todo}
+              />
             ))}
           </ul>
         ) : (
           <div className="empty-state">
-            <span aria-hidden="true" className="empty-icon">✳</span>
+            <span aria-hidden="true" className="empty-icon">
+              ✳
+            </span>
             <p>{todos.length ? 'Nothing in this view.' : 'A clear space to start.'}</p>
-            <span>{todos.length ? 'Try another filter.' : 'Add your first task above.'}</span>
+            <span>
+              {todos.length ? 'Try another filter.' : 'Add your first task above.'}
+            </span>
           </div>
         )}
         <footer className="app-footer">Small steps make meaningful progress.</footer>

@@ -8,7 +8,9 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.message || payload.error || 'Something went wrong. Please try again.');
+    throw new Error(
+      payload.message || payload.error || 'Something went wrong. Please try again.',
+    );
   }
 
   if (response.status === 204) return null;
@@ -17,7 +19,8 @@ async function request(path, options = {}) {
 
 export const todoApi = {
   getAll: () => request('/api/todos'),
-  create: (title) => request('/api/todos', { method: 'POST', body: JSON.stringify({ title }) }),
+  create: (title) =>
+    request('/api/todos', { method: 'POST', body: JSON.stringify({ title }) }),
   update: (id, changes) =>
     request(`/api/todos/${encodeURIComponent(id)}`, {
       method: 'PUT',
