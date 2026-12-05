@@ -134,7 +134,8 @@ jobs:
 
       - name: Unit Testing
         run: npm run test:unit
-  frontend-integration-testing:
+  
+        frontend-integration-testing:
     runs-on: ubuntu-latest
     needs: [frontend-checks]
     defaults:
@@ -197,3 +198,41 @@ jobs:
 
       - name: Integration Testing
         run: npm run test:integration
+
+  frontend-image-building-pushing:
+    runs-on: ubuntu-latest
+    permissions:
+        contents: read
+        packages: write
+    steps:
+        - name: Repo Checkout
+          uses: actions/checkout@v7
+
+        - name: Docker Login - Docker Hub
+          uses: docker/login-action@v4
+          with:
+            username: ${{ vars.DOCKERHUB_USERNAME }}
+            password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+        - name: Docker Login - GHCR
+          uses: docker/login-action@v4
+          with:
+            registry: ghcr.io
+            username: ${{ github.actor }}
+            password: ${{ secrets.GITHUB_TOKEN }}
+
+        - name: Build and Push - Docker Hub
+          uses: docker/build-push-action@v6
+          with:
+            context: ./client
+            push: true
+            tags: |
+                ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+
+        - name: Build and Push - GHCR
+          uses: docker/build-push-action@v6
+          with:
+            context: ./client
+            push: true
+            tags: |
+                ghcr.io/${{ github.repository_owner }}/todo-app-frontend:${{ github.sha }}
