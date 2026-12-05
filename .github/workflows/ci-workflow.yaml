@@ -160,7 +160,7 @@ jobs:
         if: steps.cache-nodejs-deps-frontend-integration.outputs.cache-hit != 'true'
         run: npm ci
 
-      - name: Unit Testing
+      - name: Integration Testing
         run: npm run test:integration
 
   backend-integration-testing:
@@ -169,6 +169,12 @@ jobs:
     defaults:
       run:
         working-directory: server
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+
     steps:
       - name: Repo Checkout
         uses: actions/checkout@v7
@@ -189,5 +195,5 @@ jobs:
         if: steps.cache-nodejs-deps-backend-integration.outputs.cache-hit != 'true'
         run: npm ci
 
-      - name: Unit Testing
+      - name: Integration Testing
         run: npm run test:integration
