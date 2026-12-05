@@ -33,6 +33,12 @@ beforeEach(() => {
 describe('Todo UI', () => {
   it('renders todos returned by the API', async () => {
     render(<App />);
+
+    expect(todoApi.getAll).toHaveBeenCalled();
+
+    const response = await todoApi.getAll.mock.results[0].value;
+    console.log('MOCK RESPONSE:', response);
+
     expect(await screen.findByText('Write tests')).toBeInTheDocument();
   });
 

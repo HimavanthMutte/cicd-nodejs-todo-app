@@ -13,21 +13,45 @@ vi.mock('./lib/api.js', () => ({
   },
 }));
 
-const firstTodo = { _id: 'mongo-id-1', title: 'Review pull request', completed: false };
+const firstTodo = {
+  _id: 'mongo-id-1',
+  title: 'Review pull request',
+  completed: false,
+};
+
+const todos = new Map();
 
 beforeEach(() => {
+  todos.clear();
+  todos.set(firstTodo._id, firstTodo);
+
   todoApi.getAll.mockResolvedValue([firstTodo]);
-  todoApi.create.mockImplementation(async (title) => ({
-    _id: 'mongo-id-2',
-    title,
-    completed: false,
-  }));
-  todoApi.update.mockImplementation(async (id, changes) => ({
-    ...firstTodo,
-    _id: id,
-    ...changes,
-  }));
-  todoApi.remove.mockResolvedValue({ message: 'Todo deleted successfully' });
+
+  todoApi.create.mockImplementation(async (title) => {
+    const todo = {
+      _id: 'mongo-id-2',
+      title,
+      completed: false,
+    };
+
+    todos.set(todo._id, todo);
+    return todo;
+  });
+
+  todoApi.update.mockImplementation(async (id, changes) => {
+    const updatedTodo = {
+      ...todos.get(id),
+      ...changes,
+    };
+
+    todos.set(id, updatedTodo);
+    return updatedTodo;
+  });
+
+  todoApi.remove.mockImplementation(async (id) => {
+    todos.delete(id);
+    return { message: 'Todo deleted successfully' };
+  });
 });
 
 describe('App integration', () => {
