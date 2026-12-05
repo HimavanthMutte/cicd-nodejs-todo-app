@@ -18,8 +18,9 @@ jobs:
         with:
           node-version: "24.23.0"
 
-      - name: Checking Repo
-        run: ls
+      - name: Check actual directory structure
+        working-directory: ${{ github.workspace }}
+        run: ls -la
 
       - name: Cache Dependencies
         id: cache-nodejs-deps
