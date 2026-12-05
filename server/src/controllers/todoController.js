@@ -18,7 +18,8 @@ export async function createTodo(req, res, next) {
     const todo = await Todo.create({ title: req.body.title });
     return res.status(201).json(todo);
   } catch (error) {
-    if (error.name === 'ValidationError') return res.status(400).json({ message: error.message });
+    if (error.name === 'ValidationError')
+      return res.status(400).json({ message: error.message });
     return next(error);
   }
 }

@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { createTodo, deleteTodo, getTodos, updateTodo } from '../controllers/todoController.js';
+import {
+  createTodo,
+  deleteTodo,
+  getTodos,
+  updateTodo,
+} from '../controllers/todoController.js';
 
 const router = Router();
 

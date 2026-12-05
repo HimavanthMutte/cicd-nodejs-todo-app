@@ -43,20 +43,28 @@ describe('Todo API CRUD workflow', () => {
       .expect(200);
     expect(updatedResponse.body.title).toBe('Updated task');
     expect(updatedResponse.body.completed).toBe(true);
-    expect(await Todo.findById(createdResponse.body._id).then((todo) => todo.title)).toBe('Updated task');
+    expect(await Todo.findById(createdResponse.body._id).then((todo) => todo.title)).toBe(
+      'Updated task',
+    );
 
     await request(app).delete(`/api/todos/${createdResponse.body._id}`).expect(200);
     expect(await Todo.countDocuments({ _id: createdResponse.body._id })).toBe(0);
   });
 
   it('returns 400 for invalid MongoDB ObjectIds', async () => {
-    await request(app).put('/api/todos/not-an-object-id').send({ completed: true }).expect(400);
+    await request(app)
+      .put('/api/todos/not-an-object-id')
+      .send({ completed: true })
+      .expect(400);
     await request(app).delete('/api/todos/not-an-object-id').expect(400);
   });
 
   it('returns 400 for invalid create payloads and 404 for missing todos', async () => {
     await request(app).post('/api/todos').send({ title: '  ' }).expect(400);
-    await request(app).put(`/api/todos/${new mongoose.Types.ObjectId()}`).send({ completed: true }).expect(404);
+    await request(app)
+      .put(`/api/todos/${new mongoose.Types.ObjectId()}`)
+      .send({ completed: true })
+      .expect(404);
     await request(app).delete(`/api/todos/${new mongoose.Types.ObjectId()}`).expect(404);
   });
 });

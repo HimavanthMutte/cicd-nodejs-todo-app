@@ -9,7 +9,9 @@ describe('todo request validation', () => {
   it('rejects missing, blank, and oversized titles', () => {
     expect(validateCreateTodo({})).toMatchObject({ valid: false });
     expect(validateCreateTodo({ title: '   ' })).toMatchObject({ valid: false });
-    expect(validateCreateTodo({ title: 'x'.repeat(201) })).toMatchObject({ valid: false });
+    expect(validateCreateTodo({ title: 'x'.repeat(201) })).toMatchObject({
+      valid: false,
+    });
   });
 
   it('accepts valid partial updates', () => {
