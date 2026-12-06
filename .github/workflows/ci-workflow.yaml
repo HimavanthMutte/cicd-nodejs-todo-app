@@ -273,7 +273,7 @@ jobs:
           ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
 
           docker tag todo-app-frontend:${{ github.sha }} \
-          ghcr.io/${{ github.repository_owner }}/todo-app-frontend:${{ github.sha }}
+          ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
 
       - name: Push to Docker Hub
         run: |
@@ -306,18 +306,63 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and Push - Docker Hub
+      - name: Building Image
         uses: docker/build-push-action@v6
         with:
           context: ./client
-          push: true
+          push: false
+          load: true
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
+            todo-app-backend:${{ github.sha }}
+      
+      - name: Generate SBOM - Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: todo-app-backend:${{ github.sha }}
+          format: cyclonedx
+          output: backend-sbom.cdx.json
+      
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: backend-sbom
+          path: backend-sbom.cdx.json
+          retention-days: 30
+      
+      - name: Image Vulnerability Scanning - Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: todo-app-backend:${{ github.sha }}
+          format: json
+          output: backend-vulnerability-report.json
+          vuln-type: os,library
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
-      - name: Build and Push - GHCR
-        uses: docker/build-push-action@v6
+      - name: Upload Vulnerability Report
+        if: always()
+        uses: actions/upload-artifact@v6
         with:
-          context: ./client
-          push: true
-          tags: |
-            ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
+          name: backend-vulnerability-report
+          path: backend-vulnerability-report.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Tag Image for Both Registries
+        run: |
+          docker tag todo-app-backend:${{ github.sha }} \
+          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
+
+          docker tag todo-app-backend:${{ github.sha }} \
+          ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
+
+      - name: Push to Docker Hub
+        run: |
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
+
+      - name: Push to GHCR
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/todo-app-backend:${{ github.sha }}
