@@ -126,6 +126,20 @@ npm test                  # All backend tests (requires MongoDB for integration 
 
 Backend integration tests connect to MongoDB before the suite, clear the `Todo` collection before each test, and disconnect afterward. They exercise actual persistence through the Express app imported from `src/app.js`; the app module itself never starts a listening server. Unit tests validate request helpers without a database.
 
+## Code coverage
+
+Run the coverage command from the corresponding package folder:
+
+```bash
+cd client
+npm run code-coverage
+
+cd ../server
+npm run code-coverage
+```
+
+Each command runs that package's full Vitest suite and prints a coverage summary. It also writes an HTML report to `coverage/index.html` and an LCOV report to `coverage/lcov.info`, relative to the package folder. The client measures files under `client/src` except its app entry point and test files; the server measures `server/src` except the process entry point. The backend command includes integration tests and therefore requires the MongoDB test database described above.
+
 To run the dependency audit check in either folder:
 
 ```bash
