@@ -1,5 +1,5 @@
 name: backend-image-building-pushing
-om:
+on:
   workflow_call
 jobs:
   backend-image-building-pushing:
