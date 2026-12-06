@@ -1,383 +1,48 @@
-name: ci workflow
+
+name: CI Workflow
 
 on:
   workflow_dispatch:
   push:
     branches: ["main", "feature/**"]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   frontend-checks:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: client
-
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-frontend
-        uses: actions/cache@v6
-        with:
-          path: client/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('client/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-frontend.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Format Check
-        run: npm run format:check
-
-      - name: Linting Check
-        run: npm run lint
-
-      - name: Dependencies Check
-        continue-on-error: true
-        run: npm audit --audit-level=critical
-
+    uses: ./.github/workflows/frontend-checks.yaml
+    
   backend-checks:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: server
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
+    uses: ./.github/workflows/backend-checks.yaml
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-backend
-        uses: actions/cache@v6
-        with:
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package.lock.json') }}
-          path: server/node_modules
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-backend.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Checking Formatting
-        run: npm run format:check
-
-      - name: Linting Check
-        run: npm run lint
-
-      - name: Dependencies Check
-        continue-on-error: true
-        run: npm audit --audit-level=critical
-
-  secret-scanning:
-    needs: [frontend-checks,backend-checks]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-      
-      - name: Gitleaks Scan
-        uses: gitleaks/gitleaks-action@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  secrets-scanning:
+    needs: [frontend-checks, backend-checks]
+    uses: ./.github/workflows/secrets-scanning.yaml
 
   frontend-unit-testing:
-    runs-on: ubuntu-latest
-    needs: [secret-scanning]
-    defaults:
-      run:
-        working-directory: client
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-frontend-unit
-        uses: actions/cache@v6
-        with:
-          path: client/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('client/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-frontend-unit.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Unit Testing
-        run: npm run test:unit
+    needs: [secrets-scanning]
+    uses: ./.github/workflows/frontend-unit-testing.yaml
 
   backend-unit-testing:
-    runs-on: ubuntu-latest
-    needs: [secret-scanning]
-    defaults:
-      run:
-        working-directory: server
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-backend-unit
-        uses: actions/cache@v6
-        with:
-          path: client/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-backend-unit.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Unit Testing
-        run: npm run test:unit
+    needs: [secrets-scanning]
+    uses: ./.github/workflows/backend-unit-testing.yaml
 
   frontend-integration-testing:
-    runs-on: ubuntu-latest
-    needs: [secret-scanning]
-    defaults:
-      run:
-        working-directory: client
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-frontend-integration
-        uses: actions/cache@v6
-        with:
-          path: client/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('client/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-frontend-integration.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Integration Testing
-        run: npm run test:integration
+    needs: [secrets-scanning]
+    uses: ./.github/workflows/frontend-integration-testing.yaml
 
   backend-integration-testing:
-    runs-on: ubuntu-latest
-    needs: [secret-scanning]
-    defaults:
-      run:
-        working-directory: server
-    services:
-      mongodb:
-        image: mongo:8.0
-        ports:
-          - 27017:27017
-
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-backend-integration
-        uses: actions/cache@v6
-        with:
-          path: client/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-backend-integration.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Integration Testing
-        run: npm run test:integration
+    needs: [secrets-scanning]
+    uses: ./.github/workflows/backend-integration-testing.yaml
 
   frontend-image-building-pushing:
     needs: [frontend-unit-testing, frontend-integration-testing]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
+    uses: ./.github/workflows/frontend-image-building-pushing.yaml
+    secrets: inherit
 
-      - name: Docker Login - Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Docker Login - GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }} 
-
-      - name: Building Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./client
-          push: false
-          load: true
-          tags: |
-            todo-app-frontend:${{ github.sha }}
-      
-      - name: Generate SBOM - Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: image
-          image-ref: todo-app-frontend:${{ github.sha }}
-          format: cyclonedx
-          output: frontend-sbom.cdx.json
-      
-      - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: frontend-sbom
-          path: frontend-sbom.cdx.json
-          retention-days: 30
-      
-      - name: Image Vulnerability Scanning - Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: image
-          image-ref: todo-app-frontend:${{ github.sha }}
-          format: json
-          output: frontend-vulnerability-report.json
-          vuln-type: os,library
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
-
-      - name: Upload Vulnerability Report
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: frontend-vulnerability-report
-          path: frontend-vulnerability-report.json
-          retention-days: 30
-          if-no-files-found: ignore
-
-      - name: Tag Image for Both Registries
-        run: |
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
-
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
-
-      - name: Push to Docker Hub
-        run: |
-          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
-
-      - name: Push to GHCR
-        run: |
-          docker push ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
-            
   backend-image-building-pushing:
     needs: [backend-unit-testing, backend-integration-testing]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Docker Login - Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Docker Login - GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Building Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./client
-          push: false
-          load: true
-          tags: |
-            todo-app-backend:${{ github.sha }}
-      
-      - name: Generate SBOM - Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: image
-          image-ref: todo-app-backend:${{ github.sha }}
-          format: cyclonedx
-          output: backend-sbom.cdx.json
-      
-      - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: backend-sbom
-          path: backend-sbom.cdx.json
-          retention-days: 30
-      
-      - name: Image Vulnerability Scanning - Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: image
-          image-ref: todo-app-backend:${{ github.sha }}
-          format: json
-          output: backend-vulnerability-report.json
-          vuln-type: os,library
-          severity: CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
-
-      - name: Upload Vulnerability Report
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: backend-vulnerability-report
-          path: backend-vulnerability-report.json
-          retention-days: 30
-          if-no-files-found: ignore
-
-      - name: Tag Image for Both Registries
-        run: |
-          docker tag todo-app-backend:${{ github.sha }} \
-          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
-
-          docker tag todo-app-backend:${{ github.sha }} \
-          ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
-
-      - name: Push to Docker Hub
-        run: |
-          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
-
-      - name: Push to GHCR
-        run: |
-          docker push ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
+    uses: ./.github/workflows/backend-image-building-pushing.yaml
+    secrets: inherit

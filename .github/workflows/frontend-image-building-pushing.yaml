@@ -1,0 +1,87 @@
+name: frontend-image-building-pushing
+on:
+  workflow_call
+jobs:
+  frontend-image-building-pushing:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Repo Checkout
+        uses: actions/checkout@v7
+
+      - name: Docker Login - Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Docker Login - GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Building Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./client
+          push: false
+          load: true
+          tags: |
+            todo-app-frontend:${{ github.sha }}
+
+      - name: Generate SBOM - Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: todo-app-frontend:${{ github.sha }}
+          format: cyclonedx
+          output: frontend-sbom.cdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-sbom
+          path: frontend-sbom.cdx.json
+          retention-days: 30
+
+      - name: Image Vulnerability Scanning - Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: todo-app-frontend:${{ github.sha }}
+          format: json
+          output: frontend-vulnerability-report.json
+          vuln-type: os,library
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Upload Vulnerability Report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-vulnerability-report
+          path: frontend-vulnerability-report.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Tag Image for Both Registries
+        run: |
+          docker tag todo-app-frontend:${{ github.sha }} \
+          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+
+          docker tag todo-app-frontend:${{ github.sha }} \
+          ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+
+      - name: Push to Docker Hub
+        run: |
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+
+      - name: Push to GHCR
+        run: |
+          docker push ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}

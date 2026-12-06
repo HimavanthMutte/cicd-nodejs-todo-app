@@ -1,4 +1,4 @@
-FROM node:22-alpine AS dependencies
+FROM node:stable-alpine AS dependencies
 
 WORKDIR /app
 

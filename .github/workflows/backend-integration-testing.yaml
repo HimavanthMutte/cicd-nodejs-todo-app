@@ -1,0 +1,38 @@
+name: backend-integration-testing
+on:
+  workflow_call
+jobs:
+  backend-integration-testing:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+
+    steps:
+      - name: Repo Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.23.0"
+
+      - name: Cache Dependencies
+        id: cache-nodejs-deps-backend-integration
+        uses: actions/cache@v6
+        with:
+          path: server/node_modules
+          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package-lock.json') }}
+
+      - name: Installing Dependencies
+        if: steps.cache-nodejs-deps-backend-integration.outputs.cache-hit != 'true'
+        run: npm ci
+
+      - name: Integration Testing
+        run: npm run test:integration
