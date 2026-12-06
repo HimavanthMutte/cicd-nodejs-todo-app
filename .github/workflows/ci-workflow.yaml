@@ -6,6 +6,10 @@ on:
   push:
     branches: ["main", "feature/**"]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   frontend-checks:
     uses: ./.github/workflows/frontend-checks.yaml
