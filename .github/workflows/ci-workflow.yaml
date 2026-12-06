@@ -8,11 +8,11 @@ on:
 
 jobs:
   frontend-checks:
-    uses: ./frontend-checks.yaml
+    uses: ./.github/workflows/frontend-checks.yaml
     
   backend-checks:
-    uses: ./backend-checks.yaml 
-    
+    uses: ./.github/workflows/backend-checks.yaml
+
   secret-scanning:
     needs: [frontend-checks, backend-checks]
     runs-on: ubuntu-latest
