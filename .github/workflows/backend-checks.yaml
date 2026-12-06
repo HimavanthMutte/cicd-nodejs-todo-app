@@ -1,5 +1,5 @@
 name: backend-checks
-runs-on:
+on:
   workflow_call
 jobs:
   backend-checks:
