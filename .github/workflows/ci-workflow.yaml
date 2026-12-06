@@ -49,7 +49,7 @@ jobs:
 
   backend-unit-testing:
     runs-on: ubuntu-latest
-    needs: [secret-scanning]
+    needs: [secrets-scanning]
     defaults:
       run:
         working-directory: server
@@ -109,7 +109,7 @@ jobs:
 
   backend-integration-testing:
     runs-on: ubuntu-latest
-    needs: [secret-scanning]
+    needs: [secrets-scanning]
     defaults:
       run:
         working-directory: server
