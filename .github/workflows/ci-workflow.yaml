@@ -14,6 +14,7 @@ jobs:
     uses: ./.github/workflows/backend-checks.yaml
 
   secrets-scanning:
+    needs: [frontend-checks, backend-checks]
     uses: ./.github/workflows/secrets-scanning.yaml
 
   frontend-unit-testing:
