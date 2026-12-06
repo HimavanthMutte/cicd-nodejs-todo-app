@@ -247,7 +247,7 @@ jobs:
           retention-days: 30
       
       - name: Image Vulnerability Scanning - Trivy
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: todo-app-frontend:${{ github.sha }}
