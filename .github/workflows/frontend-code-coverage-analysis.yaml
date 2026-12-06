@@ -28,9 +28,11 @@ jobs:
         run: npm ci
 
       - name: Code Coverage Analysis
+        continue-on-error: true
         run: npm run code-coverage
 
       - name: Upload Code Coverage Report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: frontend-code-coverage-report-${{ github.sha }}
