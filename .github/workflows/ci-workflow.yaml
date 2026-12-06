@@ -220,23 +220,69 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GITHUB_TOKEN }} 
 
-      - name: Build and Push - Docker Hub
+      - name: Building Image
         uses: docker/build-push-action@v6
         with:
           context: ./client
-          push: true
+          push: false
+          load: true
           tags: |
-            ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
-
-      - name: Build and Push - GHCR
-        uses: docker/build-push-action@v6
+            todo-app-frontend:${{ github.sha }}
+      
+      - name: Generate SBOM - Trivy
+        uses: aquasecurity/trivy-action@0.36.0
         with:
-          context: ./client
-          push: true
-          tags: |
-            ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+          scan-type: image
+          image-ref: todo-app-frontend:${{ github.sha }}
+          format: cyclonedx
+          output: frontend-sbom.cdx.json
+      
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-sbom
+          path: frontend-sbom.cdx.json
+          retention-days: 30
+      
+      - name: Image Vulnerability Scanning - Trivy
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: image
+          image-ref: todo-app-frontend:${{ github.sha }}
+          format: json
+          output: frontend-vulnerability-report.json
+          vuln-type: os,library
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Upload Vulnerability Report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-vulnerability-report
+          path: frontend-vulnerability-report.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Tag Image for Both Registries
+        run: |
+          docker tag todo-app-frontend:${{ github.sha }} \
+          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+
+          docker tag todo-app-frontend:${{ github.sha }} \
+          ghcr.io/${{ github.repository_owner }}/todo-app-frontend:${{ github.sha }}
+
+      - name: Push to Docker Hub
+        run: |
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+
+      - name: Push to GHCR
+        run: |
+          docker push ghcr.io/${{ github.repository_owner }}/todo-app-frontend:${{ github.sha }}
+            
   backend-image-building-pushing:
     needs: [backend-unit-testing, backend-integration-testing]
     runs-on: ubuntu-latest
