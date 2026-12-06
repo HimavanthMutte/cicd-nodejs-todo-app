@@ -40,7 +40,9 @@ jobs:
   frontend-image-building-pushing:
     needs: [frontend-unit-testing, frontend-integration-testing]
     uses: ./.github/workflows/frontend-image-building-pushing.yaml
+    secrets: inherit
 
   backend-image-building-pushing:
     needs: [backend-unit-testing, backend-integration-testing]
     uses: ./.github/workflows/backend-image-building-pushing.yaml
+    secrets: inherit
