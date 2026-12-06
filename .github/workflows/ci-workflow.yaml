@@ -1,4 +1,3 @@
-
 name: CI Workflow
 
 on:
@@ -13,7 +12,7 @@ permissions:
 jobs:
   frontend-checks:
     uses: ./.github/workflows/frontend-checks.yaml
-    
+
   backend-checks:
     uses: ./.github/workflows/backend-checks.yaml
 
@@ -36,6 +35,14 @@ jobs:
   backend-integration-testing:
     needs: [secrets-scanning]
     uses: ./.github/workflows/backend-integration-testing.yaml
+
+  frontend-code-coverage-analysis:
+    needs: [frontend-unit-testing, frontend-integration-testing]
+    uses: ./.github/workflows/frontend-code-coverage-analysis.yaml
+
+  backend-code-coverage-analysis:
+    needs: [backend-unit-testing, backend-integration-testing]
+    uses: ./.github/workflows/backend-code-coverage-analysis.yaml
 
   frontend-image-building-pushing:
     needs: [frontend-unit-testing, frontend-integration-testing]
