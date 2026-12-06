@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "test:unit": "vitest run --config vitest.config.js src/App.test.jsx",
     "test:integration": "vitest run --config vitest.config.js src/App.integration.test.jsx",
-    "test": "vitest run --config vitest.config.js"
+    "test": "vitest run --config vitest.config.js",
+    "code-coverage": "vitest run --config vitest.config.js --coverage"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -25,6 +26,7 @@
     "@testing-library/react": "16.1.0",
     "@testing-library/user-event": "14.5.2",
     "@vitejs/plugin-react": "4.3.4",
+    "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "5.1.0",
