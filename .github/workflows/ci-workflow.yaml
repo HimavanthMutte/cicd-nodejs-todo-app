@@ -19,7 +19,7 @@ jobs:
 
   frontend-unit-testing:
     runs-on: ubuntu-latest
-    needs: [secret-scanning]
+    needs: [secrets-scanning]
     defaults:
       run:
         working-directory: client
