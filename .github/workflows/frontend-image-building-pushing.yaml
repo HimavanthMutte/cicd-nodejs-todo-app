@@ -42,6 +42,7 @@ jobs:
           context: ./client
           push: false
           load: true
+          provenance: false
           tags: |
             todo-app-frontend:${{ github.sha }}
 
