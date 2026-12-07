@@ -1,6 +1,5 @@
 name: backend-image-building-pushing
-on:
-  workflow_call
+on: workflow_call
 jobs:
   backend-image-building-pushing:
     runs-on: ubuntu-latest
@@ -24,6 +23,16 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-access-key-id: ${{ secrets.ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Docker ECR Login
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Building Image
         uses: docker/build-push-action@v6
@@ -59,7 +68,7 @@ jobs:
           vuln-type: os,library
           severity: CRITICAL
           ignore-unfixed: true
-          exit-code: '1'
+          exit-code: "1"
 
       - name: Upload Vulnerability Report
         if: always()
@@ -85,3 +94,7 @@ jobs:
       - name: Push to GHCR
         run: |
           docker push ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+
+      - name: Push to AWS ECR
+        run: |
+          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/todo-app-frontend:${{ github.sha }}
