@@ -8,7 +8,10 @@ jobs:
         working-directory: server
 
     steps:
-      - name: Checkout and Install dependencies
+      - name: Repo Checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
         uses: ./.github/custom-actions/checkout-install
         with:
           path: server
