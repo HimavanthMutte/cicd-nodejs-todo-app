@@ -1,6 +1,5 @@
 name: backend-integration-testing
-on:
-  workflow_call
+on: workflow_call
 jobs:
   backend-integration-testing:
     runs-on: ubuntu-latest
@@ -15,24 +14,10 @@ jobs:
           - 27017:27017
 
     steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - name: Checkout and Install dependencies
+        uses: ./.github/custom-actions/checkout-install
         with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-backend-integration
-        uses: actions/cache@v6
-        with:
-          path: server/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-backend-integration.outputs.cache-hit != 'true'
-        run: npm ci
+          path: server
 
       - name: Integration Testing
         run: npm run test:integration

@@ -8,24 +8,10 @@ jobs:
         working-directory: server
 
     steps:
-      - name: Repo Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - name: Checkout and Install dependencies
+        uses: ./.github/custom-actions/checkout-install
         with:
-          node-version: "24.23.0"
-
-      - name: Cache Dependencies
-        id: cache-nodejs-deps-backend-code-coverage
-        uses: actions/cache@v6
-        with:
-          path: server/node_modules
-          key: ${{ runner.os }}-node-24.23.0-${{ hashFiles('server/package-lock.json') }}
-
-      - name: Installing Dependencies
-        if: steps.cache-nodejs-deps-backend-code-coverage.outputs.cache-hit != 'true'
-        run: npm ci
+          path: server
 
       - name: Code Coverage Analysis
         continue-on-error: true

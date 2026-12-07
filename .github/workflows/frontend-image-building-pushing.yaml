@@ -90,7 +90,7 @@ jobs:
           ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
 
           docker tag todo-app-frontend:${{ github.sha }} \
-          ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app:frontend-${{ github.sha }}
+          ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-frontend:${{ github.sha }}
 
       - name: Push to Docker Hub
         run: |
