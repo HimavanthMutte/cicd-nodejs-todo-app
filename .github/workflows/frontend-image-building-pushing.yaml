@@ -1,5 +1,6 @@
 name: frontend-image-building-pushing
 on: workflow_call
+
 jobs:
   frontend-image-building-pushing:
     runs-on: ubuntu-latest
@@ -9,29 +10,30 @@ jobs:
 
     steps:
       - name: Repo Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Docker Login - Docker Hub
-        uses: docker/login-action@v4
+        uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Docker Login - GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.ACCESS_KEY }}
           aws-secret-access-key: ${{ secrets.SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
       - name: Docker ECR Login
+        id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Building Image
@@ -52,7 +54,7 @@ jobs:
           output: frontend-sbom.cdx.json
 
       - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: frontend-sbom
           path: frontend-sbom.cdx.json
@@ -72,14 +74,14 @@ jobs:
 
       - name: Upload Vulnerability Report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: frontend-vulnerability-report
           path: frontend-vulnerability-report.json
           retention-days: 30
           if-no-files-found: ignore
 
-      - name: Tag Image for Both Registries
+      - name: Tag Image for All Registries
         run: |
           docker tag todo-app-frontend:${{ github.sha }} \
           ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
@@ -87,9 +89,8 @@ jobs:
           docker tag todo-app-frontend:${{ github.sha }} \
           ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
 
-          docker tag todo-app-frontend:$${{ github.sha }} \
-          ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/todo-app-frontend:${{ github.sha }}
-          556405564188.dkr.ecr.us-east-1.amazonaws.com/ci-cd/todo-app
+          docker tag todo-app-frontend:${{ github.sha }} \
+          ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app:frontend-${{ github.sha }}
 
       - name: Push to Docker Hub
         run: |
@@ -101,4 +102,4 @@ jobs:
 
       - name: Push to AWS ECR
         run: |
-          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/todo-app-frontend:${{ github.sha }}
+          docker push ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app:frontend-${{ github.sha }}

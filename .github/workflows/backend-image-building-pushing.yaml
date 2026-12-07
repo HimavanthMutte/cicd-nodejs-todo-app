@@ -1,5 +1,6 @@
 name: backend-image-building-pushing
 on: workflow_call
+
 jobs:
   backend-image-building-pushing:
     runs-on: ubuntu-latest
@@ -9,62 +10,63 @@ jobs:
 
     steps:
       - name: Repo Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Docker Login - Docker Hub
-        uses: docker/login-action@v4
+        uses: docker/login-action@v3
         with:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Docker Login - GHCR
-        uses: docker/login-action@v4
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.ACCESS_KEY }}
           aws-secret-access-key: ${{ secrets.SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
       - name: Docker ECR Login
+        id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Building Image
+      - name: Building Backend Image
         uses: docker/build-push-action@v6
         with:
-          context: ./client
+          context: ./server
           push: false
           load: true
           tags: |
-            todo-app-frontend:${{ github.sha }}
+            todo-app-backend:${{ github.sha }}
 
       - name: Generate SBOM - Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
-          image-ref: todo-app-frontend:${{ github.sha }}
+          image-ref: todo-app-backend:${{ github.sha }}
           format: cyclonedx
-          output: frontend-sbom.cdx.json
+          output: backend-sbom.cdx.json
 
       - name: Upload SBOM Artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
-          name: frontend-sbom
-          path: frontend-sbom.cdx.json
+          name: backend-sbom
+          path: backend-sbom.cdx.json
           retention-days: 30
 
       - name: Image Vulnerability Scanning - Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
-          image-ref: todo-app-frontend:${{ github.sha }}
+          image-ref: todo-app-backend:${{ github.sha }}
           format: json
-          output: frontend-vulnerability-report.json
+          output: backend-vulnerability-report.json
           vuln-type: os,library
           severity: CRITICAL
           ignore-unfixed: true
@@ -72,29 +74,32 @@ jobs:
 
       - name: Upload Vulnerability Report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
-          name: frontend-vulnerability-report
-          path: frontend-vulnerability-report.json
+          name: backend-vulnerability-report
+          path: backend-vulnerability-report.json
           retention-days: 30
           if-no-files-found: ignore
 
-      - name: Tag Image for Both Registries
+      - name: Tag Image for All Registries
         run: |
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+          docker tag todo-app-backend:${{ github.sha }} \
+          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
 
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+          docker tag todo-app-backend:${{ github.sha }} \
+          ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
+
+          docker tag todo-app-backend:${{ github.sha }} \
+          ${{ steps.login-ecr.outputs.registry }}/todo-app-backend:${{ github.sha }}
 
       - name: Push to Docker Hub
         run: |
-          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
 
       - name: Push to GHCR
         run: |
-          docker push ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+          docker push ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
 
       - name: Push to AWS ECR
         run: |
-          docker push ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com/todo-app-frontend:${{ github.sha }}
+          docker push ${{ steps.login-ecr.outputs.registry }}/todo-app-backend:${{ github.sha }}
