@@ -1,7 +1,7 @@
 name: "Checkout and Install"
 description: "Checkout the repository and install dependencies for Node.js project (also includes caching of dependencies)."
 inputs:
-  working-directory:
+  path:
     description: "The directory where the node_modules is located."
     required: true
     default: "."
@@ -20,10 +20,10 @@ runs:
       id: cache-nodejs-deps
       uses: actions/cache@v6
       with:
-        path: ${{ inputs.working-directory }}/node_modules
-        key: ${{ runner.os }}-node-24.23.0-${{ hashFiles(format('{0}/package-lock.json', inputs.working-directory)) }}
+        path: ${{ inputs.path }}/node_modules
+        key: ${{ runner.os }}-node-24.23.0-${{ hashFiles(format('{0}/package-lock.json', inputs.path)) }}
 
     - name: Installing Dependencies
       if: steps.cache-nodejs-deps.outputs.cache-hit != 'true'
-      run: cd "${{ inputs.working-directory }}" && npm ci
+      run: cd "${{ inputs.path }}" && npm ci
       shell: bash
