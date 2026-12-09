@@ -5,10 +5,16 @@ services:
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+
+      - ~/.docker/config.json:/config.json:ro
+
+      - /usr/bin/docker-credential-ecr-login:/usr/bin/docker-credential-ecr-login:ro
     environment:
       - WATCHTOWER_CLEANUP=true
       - WATCHTOWER_LABEL_ENABLE=true
       - WATCHTOWER_POLL_INTERVAL=60
+      - AWS_REGION=${AWS_REGION}
+      - AWS_SDK_LOAD_CONFIG=true
 
   mongo:
     image: mongo:7
@@ -23,7 +29,7 @@ services:
       retries: 5
 
   server:
-    image: <your-dockerhub-username>/todo-server:latest
+    image: ${ECR_REGISTRY}/ci-cd/todo-app-backend:latest
     restart: unless-stopped
     environment:
       MONGO_URI: mongodb://mongo:27017/todo_app
@@ -37,7 +43,7 @@ services:
       - "com.centurylinklabs.watchtower.enable=true"
 
   client:
-    image: <your-dockerhub-username>/todo-client:latest
+    image: ${ECR_REGISTRY}/todo-client:latest
     restart: unless-stopped
     depends_on:
       - server
