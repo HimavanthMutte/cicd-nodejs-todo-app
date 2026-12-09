@@ -84,23 +84,29 @@ jobs:
 
       - name: Tag Image for All Registries
         run: |
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+          # Docker Hub tags
+          docker tag todo-app-frontend:${{ github.sha }} ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+          docker tag todo-app-frontend:${{ github.sha }} ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:latest
 
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+          # GHCR tags
+          docker tag todo-app-frontend:${{ github.sha }} ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+          docker tag todo-app-frontend:${{ github.sha }} ghcr.io/himavanthmutte/todo-app-frontend:latest
 
-          docker tag todo-app-frontend:${{ github.sha }} \
-          ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-frontend:${{ github.sha }}
+          # AWS ECR tags
+          docker tag todo-app-frontend:${{ github.sha }} ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-frontend:${{ github.sha }}
+          docker tag todo-app-frontend:${{ github.sha }} ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-frontend:latest
 
       - name: Push to Docker Hub
         run: |
           docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:${{ github.sha }}
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-frontend:latest
 
       - name: Push to GHCR
         run: |
           docker push ghcr.io/himavanthmutte/todo-app-frontend:${{ github.sha }}
+          docker push ghcr.io/himavanthmutte/todo-app-frontend:latest
 
       - name: Push to AWS ECR
         run: |
           docker push ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-frontend:${{ github.sha }}
+          docker push ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-frontend:latest

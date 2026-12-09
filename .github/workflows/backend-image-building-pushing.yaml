@@ -84,23 +84,38 @@ jobs:
 
       - name: Tag Image for All Registries
         run: |
+          # Docker Hub tags
           docker tag todo-app-backend:${{ github.sha }} \
           ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
 
           docker tag todo-app-backend:${{ github.sha }} \
+          ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:latest
+
+          # GHCR tags
+          docker tag todo-app-backend:${{ github.sha }} \
           ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
 
           docker tag todo-app-backend:${{ github.sha }} \
+          ghcr.io/himavanthmutte/todo-app-backend:latest
+
+          # AWS ECR tags
+          docker tag todo-app-backend:${{ github.sha }} \
           ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-backend:${{ github.sha }}
+
+          docker tag todo-app-backend:${{ github.sha }} \
+          ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-backend:latest
 
       - name: Push to Docker Hub
         run: |
           docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:${{ github.sha }}
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/todo-app-backend:latest
 
       - name: Push to GHCR
         run: |
           docker push ghcr.io/himavanthmutte/todo-app-backend:${{ github.sha }}
+          docker push ghcr.io/himavanthmutte/todo-app-backend:latest
 
       - name: Push to AWS ECR
         run: |
           docker push ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-backend:${{ github.sha }}
+          docker push ${{ steps.login-ecr.outputs.registry }}/ci-cd/todo-app-backend:latest
